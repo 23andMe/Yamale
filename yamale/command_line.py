@@ -91,6 +91,10 @@ def _validate_dir(root, schema_name, cpus, parser, strict, should_exclude):
                     print(f"No schema found for: {yaml_path}")
 
     print(f"Found {len(res)} yaml files to validate...")
+    if not res:
+        pool.close()
+        pool.join()
+        raise ValueError(f"No yaml files were validated: found no yaml files with a '{schema_name}' schema.")
     for r in res:
         sub_results = r.get(timeout=300)
         error_messages.extend([str(sub_result) for sub_result in sub_results if not sub_result.isValid()])

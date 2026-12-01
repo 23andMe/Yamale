@@ -183,3 +183,13 @@ def test_bad_issue_54():
 
 def test_nested_schema_issue_69():
     command_line._router(["yamale/tests/command_line_fixtures/nestedYaml"], "schema.yaml", 1, "PyYAML")
+
+
+def test_dir_without_yaml_files_fails(tmp_path):
+    with pytest.raises(ValueError, match="No yaml files were validated"):
+        command_line._router([str(tmp_path)], "schema.yaml", 1, "PyYAML")
+
+
+def test_dir_with_missing_schema_fails():
+    with pytest.raises(ValueError, match="No yaml files were validated"):
+        command_line._router(["yamale/tests/command_line_fixtures/yamls"], "not-a-schema.yaml", 1, "PyYAML")
