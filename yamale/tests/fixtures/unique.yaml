@@ -1,0 +1,10 @@
+items: unique()
+servers: unique('port')
+typed: unique(int(min=1, max=65535))
+keyed_shaped: unique('port', include('srv'))
+shaped: unique(include('srv'))
+scalar: unique(required=False)
+---
+srv:
+  port: int(min=1, max=65535, required=True, none=False)
+  name: str(required=True, none=False)

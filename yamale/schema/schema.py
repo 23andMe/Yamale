@@ -109,6 +109,9 @@ class Schema(object):
         elif isinstance(validator, val.Subset):
             errors += self._validate_subset(validator, data, path, strict)
 
+        elif isinstance(validator, val.Unique):
+            errors += self._validate_unique(validator, data, path, strict)
+
         return errors
 
     def _validate_static_map_list(self, validator, data, path, strict):
@@ -201,6 +204,31 @@ class Schema(object):
                 errors += _internal_validate(k)
         else:
             errors += _internal_validate(data)
+        return errors
+
+    def _validate_unique(self, validator, data, path, strict):
+        errors = []
+        seen = set()
+        duplicates = []
+        for item in data:
+            for v in validator.validators:
+                errors += self._validate(v, item, path, strict)
+            identity = validator.identity(item)
+            if identity is validator._missing:
+                continue
+            marker = validator.marker(identity)
+            if marker in seen:
+                duplicates.append(identity)
+            else:
+                seen.add(marker)
+        if duplicates:
+            key_note = " for key '%s'" % validator.key if validator.key else ""
+            uniq = []
+            for identity in duplicates:
+                text = repr(identity)
+                if text not in uniq:
+                    uniq.append(text)
+            errors.append("%s: duplicate values%s: %s" % (path, key_note, ", ".join(uniq)))
         return errors
 
     def _validate_primitive(self, validator, data, path):

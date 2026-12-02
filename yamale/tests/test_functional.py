@@ -100,6 +100,13 @@ subset_empty = {"schema": "subset_empty.yaml", "good": "subset_empty_good.yaml",
 
 subset_nodef = {"schema": "subset_nodef.yaml"}
 
+uniques = {
+    "schema": "unique.yaml",
+    "good": "unique_good.yaml",
+    "bad": "unique_bad.yaml",
+    "bad2": "unique_bad2.yaml",
+}
+
 test_data = [
     types,
     nested,
@@ -131,6 +138,7 @@ test_data = [
     semver,
     subset,
     subset_empty,
+    uniques,
 ]
 
 for d in test_data:
@@ -342,6 +350,25 @@ def test_nodef_subset_schema():
         yamale.make_schema(get_fixture(subset_nodef["schema"]))
 
     assert "'subset' requires at least one validator!" in str(e.value)
+
+
+def test_bad_unique():
+    exp = [
+        "items: duplicate values: 'a'",
+        "servers: duplicate values for key 'port': 8080",
+        "keyed_shaped: duplicate values for key 'port': 1",
+    ]
+    match_exception_lines(uniques["schema"], uniques["bad"], exp)
+
+
+def test_bad2_unique():
+    exp = [
+        "typed: 0 is less than 1",
+        "keyed_shaped.name: Required field missing",
+        "shaped.name: Required field missing",
+        "scalar: '5' is not a list.",
+    ]
+    match_exception_lines(uniques["schema"], uniques["bad2"], exp)
 
 
 @pytest.mark.parametrize(

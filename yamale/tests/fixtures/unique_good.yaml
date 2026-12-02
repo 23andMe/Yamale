@@ -1,0 +1,23 @@
+items:
+  - 1
+  - "1"
+  - a: 1
+  - b: 2
+servers:
+  - port: 8080
+    name: one
+  - port: 9090
+    name: two
+  - name: no-port-yet
+typed:
+  - 8080
+keyed_shaped:
+  - port: 1
+    name: one
+  - port: 2
+    name: two
+shaped:
+  - port: 1
+    name: one
+  - port: 2
+    name: two

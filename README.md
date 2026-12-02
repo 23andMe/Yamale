@@ -395,6 +395,22 @@ Examples:
 - `map(str(), min=1)`: Only validates a non-empty map.
 - `map('low', 'high')`: Only validates maps whose values are `'low'` or `'high'`.
 
+### Unique - `unique([key], [validators])`
+Validates that the values of a list do not repeat. `unique()` compares whole
+items; `unique('key')` compares each item's `key` value. Values only count as
+duplicates when their types match (`8080` and `"8080"` are different).
+
+- arguments: an optional key name, then zero or more validators applied to
+each item (like `list()`), so item shapes can be composed with `include()`.
+Items missing the key are checked, but never compared for duplicates.
+
+Examples:
+- `unique()`: Rejects lists that contain the same value twice.
+- `unique('port')`: Rejects lists of mappings where two items share the same
+  `port` value.
+- `unique('port', include('server'))`: Validates each item against the
+  `server` include and rejects lists with repeated `port` values.
+
 ### IP Address - `ip()`
 Validates IPv4 and IPv6 addresses.
 

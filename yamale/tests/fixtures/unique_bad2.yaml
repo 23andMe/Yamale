@@ -1,0 +1,9 @@
+items: []
+servers: []
+typed:
+  - 0
+keyed_shaped:
+  - port: 1
+shaped:
+  - port: 1
+scalar: 5
