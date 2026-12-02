@@ -2,6 +2,7 @@ from .datapath import DataPath
 from .validationresults import ValidationResult
 from .. import syntax, util
 from .. import validators as val
+from pprint import pformat
 
 
 class FatalValidationError(Exception):
@@ -225,7 +226,7 @@ class Schema(object):
             key_note = " for key '%s'" % validator.key if validator.key else ""
             uniq = []
             for identity in duplicates:
-                text = repr(identity)
+                text = pformat(identity, sort_dicts=True)
                 if text not in uniq:
                     uniq.append(text)
             errors.append("%s: duplicate values%s: %s" % (path, key_note, ", ".join(uniq)))

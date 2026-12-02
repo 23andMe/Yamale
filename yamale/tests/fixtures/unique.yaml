@@ -1,5 +1,6 @@
 items: unique()
 servers: unique('port')
+mappings: unique()
 typed: unique(int(min=1, max=65535))
 keyed_shaped: unique('port', include('srv'))
 shaped: unique(include('srv'))

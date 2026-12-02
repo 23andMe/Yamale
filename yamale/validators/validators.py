@@ -1,6 +1,7 @@
 import re
 from datetime import date, datetime
 import ipaddress
+from pprint import pformat
 from .base import Validator
 from . import constraints as con
 from .. import util
@@ -199,10 +200,12 @@ class Unique(Validator):
 
     ``unique()`` compares whole items; ``unique('key')`` compares each
     item's ``key`` value. Values only count as duplicates when their types
-    match (``8080`` and ``"8080"`` differ). Additional validators apply to
-    each item exactly like ``list()`` does, so item shapes can be composed
-    with ``include()`` or any other validator. Items missing the configured
-    key are checked but never compared.
+    match (``8080`` and ``"8080"`` differ). Mapping comparison is
+    order-insensitive, so two equal mappings with different key order are
+    duplicates. Additional validators apply to each item exactly like
+    ``list()`` does, so item shapes can be composed with ``include()`` or
+    any other validator. Items missing the configured key are checked but
+    never compared.
     """
 
     tag = "unique"
@@ -234,11 +237,13 @@ class Unique(Validator):
 
     @staticmethod
     def marker(identity):
-        """Hashable, type-aware comparison marker for ``identity``."""
+        """Hashable, type-aware comparison marker for ``identity``. Unhashable
+        values fall back to an order-insensitive canonical form (pprint sorts
+        mapping keys), so equal mappings with different key order match."""
         try:
             hash(identity)
         except TypeError:
-            return repr(identity)
+            return pformat(identity, sort_dicts=True)
         return (type(identity), identity)
 
 

@@ -356,6 +356,7 @@ def test_bad_unique():
     exp = [
         "items: duplicate values: 'a'",
         "servers: duplicate values for key 'port': 8080",
+        "mappings: duplicate values: {'a': 1, 'b': 2}",
         "keyed_shaped: duplicate values for key 'port': 1",
     ]
     match_exception_lines(uniques["schema"], uniques["bad"], exp)

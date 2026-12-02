@@ -9,6 +9,10 @@ servers:
   - port: 9090
     name: two
   - name: no-port-yet
+mappings:
+  - a: 1
+    b: 2
+  - c: 3
 typed:
   - 8080
 keyed_shaped:
