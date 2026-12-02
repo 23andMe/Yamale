@@ -1,6 +1,7 @@
 import re
 from datetime import date, datetime
 import ipaddress
+from pprint import pformat
 from .base import Validator
 from . import constraints as con
 from .. import util
@@ -192,6 +193,58 @@ class Subset(Validator):
     @property
     def can_be_none(self):
         return self._allow_empty_set
+
+
+class Unique(Validator):
+    """Rejects lists whose values repeat.
+
+    ``unique()`` compares whole items; ``unique('key')`` compares each
+    item's ``key`` value. Values only count as duplicates when their types
+    match (``8080`` and ``"8080"`` differ). Mapping comparison is
+    order-insensitive, so two equal mappings with different key order are
+    duplicates. Additional validators apply to each item exactly like
+    ``list()`` does, so item shapes can be composed with ``include()`` or
+    any other validator. Items missing the configured key are checked but
+    never compared.
+    """
+
+    tag = "unique"
+    _missing = object()
+
+    def __init__(self, *args, **kwargs):
+        super(Unique, self).__init__(*args, **kwargs)
+        args = list(args)
+        self.key = None
+        if args and isinstance(args[0], str):
+            self.key = args.pop(0)
+        self.validators = _validators_from_args(args)
+
+    def _is_valid(self, value):
+        return isinstance(value, (list, tuple))
+
+    def fail(self, value):
+        # Called in case `_is_valid` returns False
+        return "'%s' is not a list." % (value,)
+
+    def identity(self, item):
+        """The value to compare for ``item``, or ``_missing`` when the item
+        does not carry the configured key and is therefore skipped."""
+        if self.key is None:
+            return item
+        if isinstance(item, dict) and self.key in item:
+            return item[self.key]
+        return self._missing
+
+    @staticmethod
+    def marker(identity):
+        """Hashable, type-aware comparison marker for ``identity``. Unhashable
+        values fall back to an order-insensitive canonical form (pprint sorts
+        mapping keys), so equal mappings with different key order match."""
+        try:
+            hash(identity)
+        except TypeError:
+            return pformat(identity, sort_dicts=True)
+        return (type(identity), identity)
 
 
 class Null(Validator):

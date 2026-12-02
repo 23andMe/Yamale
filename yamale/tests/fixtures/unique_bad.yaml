@@ -1,0 +1,24 @@
+items:
+  - a
+  - a
+servers:
+  - port: 8080
+    name: one
+  - port: 8080
+    name: two
+mappings:
+  - a: 1
+    b: 2
+  - b: 2
+    a: 1
+keyed_shaped:
+  - port: 1
+    name: one
+  - port: 1
+    name: two
+typed:
+  - 8080
+shaped:
+  - port: 1
+    name: one
+scalar: []
