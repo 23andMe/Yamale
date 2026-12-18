@@ -134,8 +134,16 @@ class Schema(object):
     def _validate_map_list(self, validator, data, path, strict):
         errors = []
 
-        if not validator.validators:
-            return errors  # No validators, user just wanted a map.
+        # The Key constraint handles primitive checks. Alternatives in map keys
+        # also need schema traversal, even when there are no value validators.
+        key_validator = validator.kwargs.get("key") if isinstance(validator, val.Map) else None
+        if isinstance(key_validator, (val.Any, val.Subset)):
+            for key in data:
+                key_errors = self._validate(key_validator, key, DataPath(key), strict)
+                errors.extend("%s: Key error - %s" % (path, error) for error in key_errors)
+
+        if errors or not validator.validators:
+            return errors
 
         for key in util.get_keys(data):
             sub_errors = []

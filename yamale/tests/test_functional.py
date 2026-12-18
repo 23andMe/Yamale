@@ -312,6 +312,24 @@ def test_bad_map_key_constraint_nest_con():
     match_exception_lines(map_key_constraint["schema"], map_key_constraint["bad_nest_con"], exp)
 
 
+@pytest.mark.parametrize("validator", ["any", "subset"])
+def test_map_key_alternatives(validator):
+    schema = yamale.make_schema(content="my_properties: map(key=%s(enum('one', 'two'), int()))" % validator)
+    yamale.validate(schema, yamale.make_data(content="my_properties: {one: a, two: b, 3: c}"))
+
+    data = yamale.make_data(content="my_properties: {one: a, two: b, 3: c, four: d}")
+    expected = [
+        "my_properties: Key error - four: 'four' not in ('one', 'two')",
+        "my_properties: Key error - four: 'four' is not a int.",
+    ]
+    match_exception_lines(schema, data, expected)
+
+
+def test_map_key_subset_allow_empty():
+    schema = yamale.make_schema(content="items: map(key=subset(int(), allow_empty=True))")
+    yamale.validate(schema, yamale.make_data(content="items: {null: abc}"))
+
+
 def test_bad_numeric_bool_coercion():
     exp = [
         "integers.0: 'False' is not a int.",
