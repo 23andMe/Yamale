@@ -327,6 +327,18 @@ def test_bad_subset():
     match_exception_lines(subset["schema"], subset["bad"], exp)
 
 
+@pytest.mark.parametrize("value", ["[]", "{}"])
+def test_subset_empty_collection(value):
+    data = yamale.make_data(content="subset_list: " + value)
+    match_exception_lines(subset["schema"], data, ["subset_list: 'subset' may not be an empty set."])
+    yamale.validate(subset_empty["schema"], data)
+
+
+@pytest.mark.parametrize("value", ["0", "''"])
+def test_subset_falsy_scalar(value):
+    yamale.validate(subset["schema"], yamale.make_data(content="subset_list: " + value))
+
+
 def test_bad_subset2():
     exp = ["subset_list: '[1]' is not a int.", "subset_list: '[1]' is not a str."]
     match_exception_lines(subset["schema"], subset["bad2"], exp)
