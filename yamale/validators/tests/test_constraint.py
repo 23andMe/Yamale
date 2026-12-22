@@ -102,6 +102,22 @@ def test_str_ends_with_ignore_case():
     assert not v.is_valid("C")
 
 
+def test_str_starts_with_casefold_expansion():
+    assert val.String(starts_with="STRASSE", ignore_case=True).is_valid("Straße")
+    assert val.String(starts_with="Straße", ignore_case=True).is_valid("STRASSE 1")
+    assert not val.String(starts_with="Straße", ignore_case=True).is_valid("XSTRASSE")
+
+
+def test_str_ends_with_casefold_expansion():
+    assert val.String(ends_with="Straße", ignore_case=True).is_valid("STRASSE")
+    assert val.String(ends_with="STRASSE", ignore_case=True).is_valid("Die Straße")
+    assert not val.String(ends_with="STRASSE", ignore_case=True).is_valid("Straße 1")
+
+
+def test_str_ends_with_empty_ignore_case():
+    assert val.String(ends_with="", ignore_case=True).is_valid("nonempty")
+
+
 def test_str_matches():
     v = val.String(matches=r"^(abc)\1?de$")
     assert v.is_valid("abcabcde")
