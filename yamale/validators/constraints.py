@@ -153,20 +153,11 @@ class StringStartsWith(Constraint):
 
     def _is_valid(self, value):
         # Check if the function has only been called due to ignore_case
-        if self.starts_with is not None:
-            if self.ignore_case is not None:
-                if not self.ignore_case:
-                    return value.startswith(self.starts_with)
-                else:
-                    length = len(self.starts_with)
-                    if length <= len(value):
-                        return value[:length].casefold() == self.starts_with.casefold()
-                    else:
-                        return False
-            else:
-                return value.startswith(self.starts_with)
-        else:
+        if self.starts_with is None:
             return True
+        if self.ignore_case:
+            return value.casefold().startswith(self.starts_with.casefold())
+        return value.startswith(self.starts_with)
 
     def _fail(self, value):
         return self.fail % (value, self.starts_with)
@@ -178,20 +169,11 @@ class StringEndsWith(Constraint):
 
     def _is_valid(self, value):
         # Check if the function has only been called due to ignore_case
-        if self.ends_with is not None:
-            if self.ignore_case is not None:
-                if not self.ignore_case:
-                    return value.endswith(self.ends_with)
-                else:
-                    length = len(self.ends_with)
-                    if length <= len(value):
-                        return value[-length:].casefold() == self.ends_with.casefold()
-                    else:
-                        return False
-            else:
-                return value.endswith(self.ends_with)
-        else:
+        if self.ends_with is None:
             return True
+        if self.ignore_case:
+            return value.casefold().endswith(self.ends_with.casefold())
+        return value.endswith(self.ends_with)
 
     def _fail(self, value):
         return self.fail % (value, self.ends_with)
