@@ -179,7 +179,9 @@ class Subset(Validator):
             raise ValueError("'%s' requires at least one validator!" % self.tag)
 
     def _is_valid(self, value):
-        return self.can_be_none or value is not None
+        if value is None or ((util.is_list(value) or util.is_map(value)) and len(value) == 0):
+            return self.can_be_none
+        return True
 
     def fail(self, value):
         # Called in case `_is_valid` returns False
