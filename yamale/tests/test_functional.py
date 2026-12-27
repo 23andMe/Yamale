@@ -96,6 +96,13 @@ subset = {
     "bad3": "subset_bad3.yaml",
 }
 
+subset_include = {
+    "schema": "subset_include.yaml",
+    "good": "subset_include_good.yaml",
+    "bad": "subset_include_bad.yaml",
+    "bad2": "subset_include_bad2.yaml",
+}
+
 subset_empty = {"schema": "subset_empty.yaml", "good": "subset_empty_good.yaml", "good2": "subset_empty_good2.yaml"}
 
 subset_nodef = {"schema": "subset_nodef.yaml"}
@@ -130,6 +137,7 @@ test_data = [
     numeric_bool_coercion,
     semver,
     subset,
+    subset_include,
     subset_empty,
 ]
 
@@ -335,6 +343,29 @@ def test_bad_subset2():
 def test_bad_subset3():
     exp = ["subset_list: '{'a': 1}' is not a int.", "subset_list: '{'a': 1}' is not a str."]
     match_exception_lines(subset["schema"], subset["bad3"], exp)
+
+
+def test_bad_subset_include():
+    exp = ["complex_single.last: Required field missing"]
+    match_exception_lines(subset_include["schema"], subset_include["bad"], exp)
+
+
+def test_bad_subset_include2():
+    exp = [
+        "complex_single.extra: Unexpected element",
+        "complex_single.last: '123' is not a str.",
+    ]
+    match_exception_lines(subset_include["schema"], subset_include["bad2"], exp, strict=True)
+
+
+def test_subset_mixed_map():
+    schema = yamale.make_schema(content="items: subset(map(int()), map(str()))")
+    good_data = yamale.make_data(content="items:\n  a: 1\n  b: foo\n")
+    yamale.validate(schema, good_data)
+
+    bad_data = yamale.make_data(content="items:\n  a: 1\n  b: true\n")
+    with pytest.raises(yamale.YamaleError):
+        yamale.validate(schema, bad_data)
 
 
 def test_nodef_subset_schema():

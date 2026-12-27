@@ -1,0 +1,5 @@
+complex_list:
+  - first: joe
+    last: dread
+complex_single:
+  first: fred
