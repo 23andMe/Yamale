@@ -194,8 +194,12 @@ class Schema(object):
 
         errors = []
         if util.is_map(data):
-            for k, v in data.items():
-                errors += _internal_validate({k: v})
+            # A map may be a single item (e.g. subset(include(...))) or a
+            # collection of entries. Try the whole map first, then fall back
+            # to per-entry validation so mixed-entry maps keep working.
+            whole_errors = _internal_validate(data)
+            if whole_errors and any(_internal_validate({k: v}) for k, v in data.items()):
+                errors += whole_errors
         elif util.is_list(data):
             for k in data:
                 errors += _internal_validate(k)

@@ -1,0 +1,6 @@
+complex_list: subset(include('person'))
+complex_single: subset(include('person'))
+---
+person:
+  first: str()
+  last: str()
