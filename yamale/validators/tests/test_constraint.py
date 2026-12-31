@@ -58,6 +58,27 @@ def test_day_max():
     assert not v.is_valid(datetime.date(2010, 2, 2))
 
 
+def test_day_min_max_with_datetime_value():
+    # day() accepts datetime values, so min/max must not raise TypeError
+    # comparing a date bound with a datetime value.
+    v = val.Day(min=datetime.date(2010, 1, 1), max=datetime.date(2010, 12, 31))
+    assert v.is_valid(datetime.datetime(2010, 6, 1, 12, 0))
+    # The datetime is compared by its date part, so the max day is
+    # inclusive for the whole day.
+    assert v.is_valid(datetime.datetime(2010, 12, 31, 23, 59))
+    assert not v.is_valid(datetime.datetime(2009, 12, 31, 23, 59))
+    assert not v.is_valid(datetime.datetime(2011, 1, 1, 0, 0))
+
+
+def test_day_min_max_with_datetime_bound():
+    v = val.Day(
+        min=datetime.datetime(2010, 1, 1), max=datetime.datetime(2010, 12, 31)
+    )
+    assert v.is_valid(datetime.date(2010, 6, 1))
+    assert not v.is_valid(datetime.date(2009, 12, 31))
+    assert not v.is_valid(datetime.date(2011, 1, 1))
+
+
 def test_str_equals():
     v = val.String(equals="abcd")
     assert v.is_valid("abcd")
