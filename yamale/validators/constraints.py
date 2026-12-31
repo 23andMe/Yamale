@@ -29,6 +29,12 @@ class Constraint(object):
         # Activate this constraint
         self.is_active = True
 
+        # datetime is a subclass of date, but the two cannot be compared
+        # with each other, so a datetime bound for a date constraint (eg.
+        # day(min=datetime(...))) is kept as its date part.
+        if kwtype == datetime.date and isinstance(value, datetime.datetime):
+            return value.date()
+
         if isinstance(value, kwtype):
             # value already correct type, return
             return value
@@ -59,6 +65,24 @@ class Constraint(object):
         return "'%s' violates %s." % (value, self.__class__.__name__)
 
 
+def _comparable(bound, value):
+    """Return a (bound, value) pair that can be compared with each other.
+
+    A date bound and a datetime value (or the reverse) raise TypeError when
+    compared, even though day() accepts datetime values, so the datetime
+    side is reduced to its date part.
+    """
+    if isinstance(bound, datetime.datetime) and not isinstance(
+        value, datetime.datetime
+    ):
+        bound = bound.date()
+    if isinstance(value, datetime.datetime) and not isinstance(
+        bound, datetime.datetime
+    ):
+        value = value.date()
+    return bound, value
+
+
 class Min(Constraint):
     fail = "%s is less than %s"
 
@@ -67,7 +91,8 @@ class Min(Constraint):
         super(Min, self).__init__(value_type, kwargs)
 
     def _is_valid(self, value):
-        return self.min <= value
+        bound, value = _comparable(self.min, value)
+        return bound <= value
 
     def _fail(self, value):
         return self.fail % (value, self.min)
@@ -81,7 +106,8 @@ class Max(Constraint):
         super(Max, self).__init__(value_type, kwargs)
 
     def _is_valid(self, value):
-        return self.max >= value
+        bound, value = _comparable(self.max, value)
+        return bound >= value
 
     def _fail(self, value):
         return self.fail % (value, self.max)
